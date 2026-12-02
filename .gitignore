@@ -9,6 +9,9 @@ __pycache__/
 *.xls
 *.xlsb
 
+# Imagens geradas
+*.png
+*.jpg
 
 # Arquivos do sistema
 .DS_Store
