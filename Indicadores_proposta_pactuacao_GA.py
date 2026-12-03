@@ -330,32 +330,491 @@ print(f'Percentual: {perc_mais_40:.2f}%')
 
 
 # Ideb 2021, 2023 e 2025
+# Ensino Médio Estadual
+df_ideb = pd.DataFrame([
+    {'Ano': 2025, 'Ideb': 3.9, 'Aprendizado': 4.17, 'Fluxo': 0.94},
+    {'Ano': 2023, 'Ideb': 3.2, 'Aprendizado': 4.11, 'Fluxo': 0.77},
+    {'Ano': 2021, 'Ideb': 2.8, 'Aprendizado': 4.09, 'Fluxo': 0.69},
+])
+
+# Gráfico
+# Ordena cronologicamente (2021 -> 2023 -> 2026)
+df_plot = df_ideb.sort_values('Ano').reset_index(drop=True)
+
+x = np.arange(len(df_plot))
+largura = 0.25
+
+cores = {
+    'Ideb': '#00a6dc',
+    'Aprendizado': '#cc8a42',
+    'Fluxo': '#58a75b',
+}
+
+fig, ax = plt.subplots(figsize=(9, 5.5))
+
+barras_ideb = ax.bar(x - largura, df_plot['Ideb'], width=largura, label='Ideb', color=cores['Ideb'])
+barras_apren = ax.bar(x, df_plot['Aprendizado'], width=largura, label='Aprendizado', color=cores['Aprendizado'])
+barras_fluxo = ax.bar(x + largura, df_plot['Fluxo'], width=largura, label='Fluxo', color=cores['Fluxo'])
+
+# Rótulos de dados no topo de cada barra
+for barras, fmt in [(barras_ideb, '%.1f'), (barras_apren, '%.2f'), (barras_fluxo, '%.2f')]:
+    ax.bar_label(barras, fmt=fmt, padding=3, fontsize=9.5, fontweight='bold', color='#333333')
+
+# Ajusta margem superior para os rótulos não encostarem no topo
+valor_max = df_plot[['Ideb', 'Aprendizado', 'Fluxo']].max().max()
+ax.set_ylim(0, valor_max * 1.18 if valor_max > 0 else 10)
+
+ax.set_xticks(x)
+ax.set_xticklabels(df_plot['Ano'].astype(str), fontsize=11, fontweight='bold')
+ax.set_title('Evolução do Ideb, Aprendizado e Fluxo', fontsize=13, fontweight='bold', pad=28)
+ax.set_ylabel('Índice / Nota', fontsize=11)
+
+ax.legend(loc='upper center', bbox_to_anchor=(0.5, 1.08), ncol=3, frameon=False, fontsize=10.5)
+ax.yaxis.grid(True, linestyle='--', alpha=0.35)
+ax.set_axisbelow(True)
+
+ax.spines['top'].set_visible(False)
+ax.spines['right'].set_visible(False)
+
+plt.tight_layout()
+plt.show()
 
 
+# Gráficos individuais para Ideb, Aprendizado e Fluxo
+# Ordena cronologicamente (2021 -> 2023 -> 2026)
+df_plot = df_ideb.sort_values('Ano').reset_index(drop=True)
+anos = df_plot['Ano'].astype(str)
 
-# Fluxo 2021, 2023 e 2025
+config_graficos = [
+    {'coluna': 'Ideb',        'titulo': 'Evolução do Ideb',        'cor': '#00a6dc', 'decimais': 1, 'ymax': 5},
+    {'coluna': 'Aprendizado', 'titulo': 'Evolução do Aprendizado', 'cor': '#cc8a42', 'decimais': 2, 'ymax': 5},
+    {'coluna': 'Fluxo',       'titulo': 'Evolução do Fluxo',       'cor': '#58a75b', 'decimais': 2, 'ymax': 1.15},
+]
+
+for cfg in config_graficos:
+    col = cfg['coluna']
+    dec = cfg['decimais']
+    valores = df_plot[col]
+
+    fig, ax = plt.subplots(figsize=(7, 4.8))
+
+    barras = ax.bar(anos, valores, color=cfg['cor'], width=0.5)
+
+    # Rótulos com vírgula decimal no topo de cada barra
+    rotulos = [f'{v:.{dec}f}'.replace('.', ',') for v in valores]
+    ax.bar_label(
+        barras,
+        labels=rotulos,
+        padding=4,
+        fontsize=11,
+        fontweight='bold',
+        color='#333333'
+    )
+
+    # Mantém a escala padrão (0-10 para Ideb/Aprendizado e 0-1 para Fluxo) com folga para o rótulo
+    teto = max(cfg['ymax'], valores.max() * 1.18) if valores.max() > 0 else cfg['ymax']
+    ax.set_ylim(0, teto)
+
+    ax.set_title(cfg['titulo'], fontsize=13, fontweight='bold', pad=14)
+    ax.set_ylabel(col, fontsize=11)
+    ax.tick_params(axis='x', labelsize=11)
+
+    ax.yaxis.grid(True, linestyle='--', alpha=0.35)
+    ax.set_axisbelow(True)
+    ax.spines['top'].set_visible(False)
+    ax.spines['right'].set_visible(False)
+
+    plt.tight_layout()
+    # Descomente abaixo para salvar cada arquivo individualmente:
+    # plt.savefig(f'grafico_{col.lower()}.png', dpi=300, bbox_inches='tight')
+    plt.show()
 
 
-# Proficiencia 2021, 2023 e 2025
+# Taxas de Rendimento: Abandono, Aprovações e Reprovações (2023, 2024 e 2025)
+# Ensino Médio Estadual
+df_tx_rendimento = pd.DataFrame([
+    {'Ano': 2025, 'Abandono': 3.6, 'Reprovação': 3.0, 'Aprovação': 93.4},
+    {'Ano': 2024, 'Abandono': 8.6, 'Reprovação': 13.8, 'Aprovação': 77.6},
+    {'Ano': 2023, 'Abandono': 10.2, 'Reprovação': 14.0, 'Aprovação': 75.8},
+])
+
+# Gráfico para os 3 indicadores: Abandono, Reprovação e Aprovação
+# Ordena cronologicamente (2023 -> 2024 -> 2025)
+df_plot = df_tx_rendimento.sort_values('Ano').reset_index(drop=True)
+anos = df_plot['Ano'].astype(str)
+
+series_cfg = [
+    {'coluna': 'Aprovação',  'cor': '#58a75b'},
+    {'coluna': 'Reprovação', 'cor': '#cc8a42'},
+    {'coluna': 'Abandono',   'cor': '#d9534f'},
+]
+
+fig, ax = plt.subplots(figsize=(9, 5.5))
+
+for s in series_cfg:
+    col = s['coluna']
+    ax.plot(
+        anos,
+        df_plot[col],
+        marker='o',
+        linewidth=2.5,
+        markersize=7,
+        label=col,
+        color=s['cor']
+    )
+
+# Rótulos de dados com deslocamento dinâmico para evitar sobreposição entre Reprovação e Abandono
+for i, row in df_plot.iterrows():
+    # Aprovação sempre acima do ponto
+    ax.annotate(
+        f"{row['Aprovação']:.1f}%".replace('.', ','),
+        xy=(i, row['Aprovação']),
+        xytext=(0, 8),
+        textcoords='offset points',
+        ha='center',
+        fontsize=9.5,
+        fontweight='bold',
+        color='#58a75b'
+    )
+
+    # Entre Reprovação e Abandono, quem estiver mais alto fica acima da linha e o menor fica abaixo
+    if row['Reprovação'] >= row['Abandono']:
+        off_rep, off_aba = 8, -14
+    else:
+        off_rep, off_aba = -14, 8
+
+    ax.annotate(
+        f"{row['Reprovação']:.1f}%".replace('.', ','),
+        xy=(i, row['Reprovação']),
+        xytext=(0, off_rep),
+        textcoords='offset points',
+        ha='center',
+        fontsize=9.5,
+        fontweight='bold',
+        color='#cc8a42'
+    )
+    ax.annotate(
+        f"{row['Abandono']:.1f}%".replace('.', ','),
+        xy=(i, row['Abandono']),
+        xytext=(0, off_aba),
+        textcoords='offset points',
+        ha='center',
+        fontsize=9.5,
+        fontweight='bold',
+        color='#d9534f'
+    )
+
+ax.set_ylim(0, 108)
+ax.margins(x=0.12)
+ax.set_title('Taxa de Rendimento Escolar (2023–2025)', fontsize=13, fontweight='bold', pad=28)
+ax.set_ylabel('Percentual (%)', fontsize=11)
+ax.tick_params(axis='x', labelsize=11)
+
+ax.legend(loc='upper center', bbox_to_anchor=(0.5, 1.08), ncol=3, frameon=False, fontsize=10.5)
+ax.yaxis.grid(True, linestyle='--', alpha=0.35)
+ax.set_axisbelow(True)
+ax.spines['top'].set_visible(False)
+ax.spines['right'].set_visible(False)
+
+plt.tight_layout()
+# plt.savefig('grafico_tx_rendimento_geral.png', dpi=300, bbox_inches='tight')
+plt.show()
 
 
+# Um gráfico para cada indicador: Aprovações, Reprovações e Abandono
+config_individuais = [
+    {'coluna': 'Aprovação',  'titulo': 'Taxa de Aprovação (%)',  'cor': '#58a75b', 'ymax': 105},
+    {'coluna': 'Reprovação', 'titulo': 'Taxa de Reprovação (%)', 'cor': '#cc8a42', 'ymax': None},
+    {'coluna': 'Abandono',   'titulo': 'Taxa de Abandono (%)',   'cor': '#d9534f', 'ymax': None},
+]
+
+for cfg in config_individuais:
+    col = cfg['coluna']
+    valores = df_plot[col]
+
+    fig, ax = plt.subplots(figsize=(7, 4.5))
+
+    ax.plot(
+        anos,
+        valores,
+        marker='o',
+        linewidth=2.5,
+        markersize=8,
+        color=cfg['cor']
+    )
+
+    for i, val in enumerate(valores):
+        ax.annotate(
+            f'{val:.1f}%'.replace('.', ','),
+            xy=(i, val),
+            xytext=(0, 9),
+            textcoords='offset points',
+            ha='center',
+            fontsize=10.5,
+            fontweight='bold',
+            color='#333333'
+        )
+
+    teto = cfg['ymax'] if cfg['ymax'] is not None else valores.max() * 1.25
+    ax.set_ylim(0, teto)
+    ax.margins(x=0.15)
+
+    ax.set_title(cfg['titulo'], fontsize=13, fontweight='bold', pad=14)
+    ax.set_ylabel('Percentual (%)', fontsize=11)
+    ax.tick_params(axis='x', labelsize=11)
+
+    ax.yaxis.grid(True, linestyle='--', alpha=0.35)
+    ax.set_axisbelow(True)
+    ax.spines['top'].set_visible(False)
+    ax.spines['right'].set_visible(False)
+
+    plt.tight_layout()
+    # nome_arquivo = col.lower().replace('ç', 'c').replace('ã', 'a')
+    # plt.savefig(f'grafico_{nome_arquivo}.png', dpi=300, bbox_inches='tight')
+    plt.show()
 
 
-
-
-
-# Abandono 2021, 2023 e 2025
-# Reprovações 2021, 2023 e 2025
 # Risco de Abandono
+# Informações do termômetro
+# Só estudantes do EM
+df_termometro_em = (
+    df_termometro[
+        df_termometro['ETAPA_RESUMIDA'].astype('string').str.strip() == 'Ensino Médio'
+    ]
+    .copy()
+)
+
+# Usar o conceito de 'Risco de Abandono' da coluna 'TERMOMETRO_FREQUENCIA'
+total_estudantes = len(df_termometro_em)
+
+# 2. Percentual com TERMOMETRO_FREQUENCIA == 'Risco de abandono'
+qtd_risco_freq = (
+    df_termometro_em['TERMOMETRO_FREQUENCIA']
+    .astype('string')
+    .str.strip()
+    .eq('Risco de abandono')
+    .sum()
+)
+perc_risco_freq = (qtd_risco_freq / total_estudantes) * 100
+
+perc_risco_freq
+
 # Risco de Reprovação
+# Usar o conceito de 'Alto Risco' da coluna 'TERMOMETRO_RENDIMENTO'
+# 3. Percentual com TERMOMETRO_RENDIMENTO == 'Alto Risco'
+qtd_alto_risco_rend = (
+    df_termometro_em['TERMOMETRO_RENDIMENTO']
+    .astype('string')
+    .str.strip()
+    .eq('Alto Risco')
+    .sum()
+)
+perc_alto_risco_rend = (qtd_alto_risco_rend / total_estudantes) * 100
+
+perc_alto_risco_rend
+
 # Estudante com ao menos 1 componentes abaixo da média
+# Quantidade de linhas com coluna 'Reprovacoes' > 0
+qtd_estudantes_reprovacoes = (df_termometro_em['Reprovacoes'] > 0).sum()
+perc_estudantes_reprovacoes = (qtd_estudantes_reprovacoes / total_estudantes) * 100
+
+perc_estudantes_reprovacoes
+
+
 # Média de Frequência dos estudantes
+df_termometro_em['% FREQUÊNCIA'].mean()
+
+
+# Média de frequência por DIREC
+# Calcula a média de frequência por DIREC e ordena numericamente (1ª a 16ª)
+df_plot = (
+    df_termometro_em
+    .dropna(subset=['DIREC'])
+    .groupby('DIREC', as_index=False)['% FREQUÊNCIA']
+    .mean()
+    .sort_values(
+        by='DIREC',
+        key=lambda col: col.astype(str).str.extract(r'(\d+)')[0].astype(float)
+    )
+    .reset_index(drop=True)
+)
+
+fig, ax = plt.subplots(figsize=(12, 5.5))
+
+barras = ax.bar(
+    df_plot['DIREC'],
+    df_plot['% FREQUÊNCIA'],
+    color='#1f77b4',
+    width=0.6
+)
+
+# Rótulos percentuais no topo de cada barra
+rotulos = [f"{v:.1f}%".replace('.', ',') for v in df_plot['% FREQUÊNCIA']]
+ax.bar_label(
+    barras,
+    labels=rotulos,
+    padding=4,
+    fontsize=9,
+    fontweight='bold',
+    color='#333333'
+)
+
+ax.set_ylim(0, 108)
+ax.set_title('Média de Frequência (%) por DIREC — Ensino Médio', fontsize=13, fontweight='bold', pad=15)
+ax.set_xlabel('DIREC', fontsize=11)
+ax.set_ylabel('Frequência Média (%)', fontsize=11)
+
+ax.yaxis.grid(True, linestyle='--', alpha=0.35)
+ax.set_axisbelow(True)
+ax.spines['top'].set_visible(False)
+ax.spines['right'].set_visible(False)
+
+plt.xticks(rotation=35, ha='right')
+plt.tight_layout()
+# plt.savefig('grafico_media_frequencia_direc.png', dpi=300, bbox_inches='tight')
+plt.show()
+
+
 # Proficiência por nível
+# Não tenho os dados
+
+
 # Habilidades em defasagem de acordo com as avaliações diagnósticas de 2026
+# Não tenho os dados
+
 # Equidade: INSE
+# Não tem dados de rendimento, então não tem como fazer recortes por INSE
+
+
 # Equidade: PPI
-# Distorção Idade-Série
+# Não tenho os dados
+
+
 # % INSE baixo
+df_inse = pd.DataFrame([
+    {'Ano': 2023, 'Media_Inse': 4.5, 'Pc_nivel_1': 2.87, 'Pc_nivel_2': 23.99, 'Pc_nivel_3': 24.37, 'Pc_nivel_4': 22.65, 'Pc_nivel_5': 15.16, 'Pc_nivel_6': 7.3, 'Pc_nivel_7': 3.36, 'Pc_nivel_8': 0.32},
+    {'Ano': 2021, 'Media_Inse': 4.57, 'Pc_nivel_1': 2.12, 'Pc_nivel_2': 20.65, 'Pc_nivel_3': 24.48, 'Pc_nivel_4': 24.62, 'Pc_nivel_5': 16.62, 'Pc_nivel_6': 8.02, 'Pc_nivel_7': 3.24, 'Pc_nivel_8': 0.24},
+    {'Ano': 2019, 'Media_Inse': 4.43, 'Pc_nivel_1': 3.71, 'Pc_nivel_2': 27.41, 'Pc_nivel_3': 23.11, 'Pc_nivel_4': 21.4, 'Pc_nivel_5': 14.53, 'Pc_nivel_6': 6.65, 'Pc_nivel_7': 2.91, 'Pc_nivel_8': 0.27},
+])
+
+
+# Ordena cronologicamente (2019 -> 2021 -> 2023)
+df_plot = df_inse.sort_values('Ano').reset_index(drop=True)
+anos = df_plot['Ano'].astype(str)
+
+fig, ax = plt.subplots(figsize=(7, 4.8))
+
+barras = ax.bar(anos, df_plot['Media_Inse'], color='#00a6dc', width=0.5)
+
+# Rótulos com duas casas decimais e vírgula no topo de cada barra
+rotulos = [f"{v:.2f}".replace('.', ',') for v in df_plot['Media_Inse']]
+ax.bar_label(
+    barras,
+    labels=rotulos,
+    padding=4,
+    fontsize=11,
+    fontweight='bold',
+    color='#333333'
+)
+
+ax.set_ylim(0, df_plot['Media_Inse'].max() * 1.25)
+ax.set_title('Evolução do INSE Médio por Ano', fontsize=13, fontweight='bold', pad=14)
+ax.set_xlabel('Ano', fontsize=11)
+ax.set_ylabel('INSE Médio', fontsize=11)
+ax.tick_params(axis='x', labelsize=11)
+
+ax.yaxis.grid(True, linestyle='--', alpha=0.35)
+ax.set_axisbelow(True)
+ax.spines['top'].set_visible(False)
+ax.spines['right'].set_visible(False)
+
+plt.tight_layout()
+# plt.savefig('grafico_inse_medio.png', dpi=300, bbox_inches='tight')
+plt.show()
+
+
+# Níveis de Inse por ano (2019, 2021 e 2023) - Gráfico de barras empilhadas
+# Ordena cronologicamente (2019 -> 2021 -> 2023)
+df_plot = df_inse.sort_values('Ano').reset_index(drop=True)
+anos = df_plot['Ano'].astype(str)
+
+niveis = [f'Pc_nivel_{i}' for i in range(1, 9)]
+rotulos_niveis = [f'Nível {i}' for i in range(1, 9)]
+
+# Paleta sequencial (do Nível 1 ao Nível 8) e cor de texto contrastante para cada faixa
+cores = [
+    '#d9534f',  # Nível 1
+    '#e67e22',  # Nível 2
+    '#f1c40f',  # Nível 3
+    '#9acd32',  # Nível 4
+    '#58a75b',  # Nível 5
+    '#17a2b8',  # Nível 6
+    '#00a6dc',  # Nível 7
+    '#1b4f72',  # Nível 8
+]
+cores_texto = ['white', 'white', '#222222', '#222222', 'white', 'white', 'white', 'white']
+
+fig, ax = plt.subplots(figsize=(9, 6))
+
+base = np.zeros(len(df_plot))
+
+for col, nome_nivel, cor, cor_txt in zip(niveis, rotulos_niveis, cores, cores_texto):
+    valores = df_plot[col].values
+    ax.bar(
+        anos,
+        valores,
+        bottom=base,
+        width=0.5,
+        label=nome_nivel,
+        color=cor,
+        edgecolor='white',
+        linewidth=0.8
+    )
+
+    # Exibe o percentual dentro da fatia apenas quando há altura suficiente (>= 4%) para não sobrepor
+    for idx, val in enumerate(valores):
+        if val >= 4.0:
+            ax.annotate(
+                f'{val:.1f}%'.replace('.', ','),
+                xy=(idx, base[idx] + val / 2),
+                ha='center',
+                va='center',
+                fontsize=9,
+                fontweight='bold',
+                color=cor_txt
+            )
+
+    base += valores
+
+ax.set_ylim(0, 105)
+ax.set_title('Distribuição Percentual dos Estudantes por Nível do INSE', fontsize=13, fontweight='bold', pad=15)
+ax.set_xlabel('Ano', fontsize=11)
+ax.set_ylabel('Percentual de Estudantes (%)', fontsize=11)
+ax.tick_params(axis='x', labelsize=11)
+
+# Inverte a legenda para espelhar a ordem visual do empilhamento (Nível 8 no topo)
+handles, labels = ax.get_legend_handles_labels()
+ax.legend(
+    handles[::-1],
+    labels[::-1],
+    title='Nível INSE',
+    bbox_to_anchor=(1.02, 0.5),
+    loc='center left',
+    frameon=False,
+    fontsize=10
+)
+
+ax.yaxis.grid(True, linestyle='--', alpha=0.35)
+ax.set_axisbelow(True)
+ax.spines['top'].set_visible(False)
+ax.spines['right'].set_visible(False)
+
+plt.tight_layout()
+# plt.savefig('grafico_inse_niveis_empilhado.png', dpi=300, bbox_inches='tight')
+plt.show()
+
+
+
 
 
 
